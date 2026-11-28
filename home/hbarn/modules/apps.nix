@@ -8,7 +8,7 @@
     # blender
     curl
     fastfetch
-    # freecad
+    freecad
     # furmark
 		grim
 		htop
@@ -93,7 +93,6 @@
     #gaming
     # deluge
     qbittorrent
-    # stable.freecad
     # gnome-sudoku
     # heroic
     wineWow64Packages.stable

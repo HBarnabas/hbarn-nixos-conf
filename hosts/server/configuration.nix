@@ -6,11 +6,12 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ../desktop/modules/enable-flake.nix
+    ../../modules/enable-flake.nix
     ./modules/boot.nix
     ./modules/system-pkgs.nix
     ./modules/drives.nix
     ./modules/network.nix
+    ./modules/shell-aliases.nix
   ];
 
   assertions = [
