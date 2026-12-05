@@ -48,6 +48,23 @@ to check it and `/etc/rancher/k3s/k3s.yaml` for the root-readable admin kubeconf
 The firewall also permits the configured Kubernetes and workload ports; review
 `hosts/server/modules/network.nix` before exposing the server to other networks.
 
+#### Artifact Registry Image Pulls With Workload Identity Federation
+
+The server installs the pinned `gcp-wif-credential-provider` v0.1.0 binary and
+its kubelet configuration under `/var/lib/rancher/credentialprovider`. K3s
+passes these default paths to kubelet. The NixOS module also installs the
+audience-token RBAC as a k3s server manifest. After rebuilding, run
+`sudo systemd-tmpfiles --create` and `sudo systemctl restart k3s` so kubelet
+loads the provider.
+
+Workload ServiceAccounts must opt in with the
+`gcp-wif-credential-provider.dlouwers.github.io/workload-identity-provider`
+annotation set to
+`projects/866971661813/locations/global/workloadIdentityPools/k3s-workloads/providers/k3s-oidc`.
+Grant the corresponding federated principal Artifact Registry reader access.
+The plugin does not use a long-lived credential file; it exchanges the
+ServiceAccount token kubelet supplies.
+
 #### Samba Storage
 
 The ext4 filesystem with UUID `1a97377c-cad8-4ab8-808f-d5b044993866`

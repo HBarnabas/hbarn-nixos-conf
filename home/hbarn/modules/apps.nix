@@ -44,9 +44,10 @@
 		pavucontrol
     spotify
 		vlc
+		jellyfin-desktop
 
 		# chat
-		discord
+		stable.discord
 		# fluxer-canary
 		# webcord # borked on 2026.01.08.
 

@@ -12,6 +12,7 @@ in
     ./modules/drives.nix
     ./modules/network.nix
     ./modules/shell-aliases.nix
+    ./modules/k3s-gcp-wif-credential-provider.nix
   ];
 
   assertions = [
