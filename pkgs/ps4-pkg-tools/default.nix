@@ -4,7 +4,7 @@
 , cmake
 , pkg-config
 
-, llvmPackages_18
+, llvmPackages_19
 
 , qt6
 , wrapQtAppsHook
@@ -124,7 +124,7 @@ EOF
     [
       cmake
       pkg-config
-      llvmPackages_18.clang
+      llvmPackages_19.clang
     ]
     ++ lib.optionals enableQt [
       wrapQtAppsHook

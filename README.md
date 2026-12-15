@@ -19,6 +19,12 @@ On fresh install: clone repo onto machine, cd into the dir and run the following
 sudo nixos-rebuild switch --flake .
 ```
 
+### Desktop
+
+The desktop installs the SwayFX package selected by Home Manager on the system
+PATH so greetd launches the same build. `ps4-pkg-tools` is no longer installed
+by default; it remains available from the desktop overlay.
+
 ### Server
 
 The `server` target is an x86_64 NixOS host with one normal user (`hbarn`),

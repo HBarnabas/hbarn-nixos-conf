@@ -3,31 +3,39 @@
 let
   # json-c 0.19 leaks nested objects in release builds. Limit the backport to
   # SwayFX so other packages can continue using the binary cache.
-  swayPackage =
+  swayJsonC =
     if pkgs.json_c.version == "0.19" then
       let
         jsonCFix = pkgs.fetchurl {
           url = "https://github.com/json-c/json-c/commit/f291fa81c6f21d925ea771a8cca597f5886309cc.patch";
           hash = "sha256-QoNmM/zn+kdVrnJF+zArwEDYJL5fnOqo7UUQzk+i5Gs=";
         };
-        jsonCFixed = pkgs.json_c.overrideAttrs (old: {
-          postPatch = (old.postPatch or "") + ''
-            if grep -Fq 'assert(_json_object_put_maybe_free(jso, 1) == 0);' json_object.c; then
-              patch -p1 < ${jsonCFix}
-            elif ! grep -Fq 'rc = _json_object_put_maybe_free(jso, 1);' json_object.c; then
-              echo "json-c 0.19 memory leak fix could not be verified" >&2
-              exit 1
-            fi
-          '';
-        });
       in
-      pkgs.swayfx.override {
-        swayfx-unwrapped = pkgs.swayfx-unwrapped.override {
-          json_c = jsonCFixed;
-        };
-      }
+      pkgs.json_c.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          if grep -Fq 'assert(_json_object_put_maybe_free(jso, 1) == 0);' json_object.c; then
+            patch -p1 < ${jsonCFix}
+          elif ! grep -Fq 'rc = _json_object_put_maybe_free(jso, 1);' json_object.c; then
+            echo "json-c 0.19 memory leak fix could not be verified" >&2
+            exit 1
+          fi
+        '';
+      })
     else
-      pkgs.swayfx;
+      pkgs.json_c;
+
+  swayPackage = pkgs.swayfx.override {
+    swayfx-unwrapped = (pkgs.swayfx-unwrapped.override {
+      json_c = swayJsonC;
+    }).overrideAttrs (old: {
+      patches = old.patches ++ pkgs.lib.optional (old.version == "0.6.1") (pkgs.fetchpatch2 {
+        # Backport Sway's support for the scroll mode added in libinput 1.32.
+        name = "handle-libinput-config-scroll-circular.patch";
+        url = "https://github.com/swaywm/sway/commit/1652c54b73f67df17b7b4ab0b0f7048204aa8104.patch?full_index=1";
+        hash = "sha256-BZGG0e9vTwCNe1j5J0QUA7wKfqxSEz3w5OH8PgvIL+k=";
+      });
+    });
+  };
 in
 {
   wayland.windowManager.sway = {

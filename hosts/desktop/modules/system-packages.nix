@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   programs.steam = {
@@ -18,11 +18,10 @@
     wlroots_0_19
     xdg-desktop-portal
     xdg-desktop-portal-wlr
-    swayfx
     mangohud
 
-    # Provided by the overlay in `flake.nix`
-    ps4-pkg-tools
+    # greetd launches sway from the system PATH.
+    config.home-manager.users.hbarn.wayland.windowManager.sway.package
   ];
 
   hardware.opentabletdriver.enable = true;
