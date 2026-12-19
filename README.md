@@ -54,9 +54,12 @@ to check it and `/etc/rancher/k3s/k3s.yaml` for the root-readable admin kubeconf
 The firewall also permits the configured Kubernetes and workload ports; review
 `hosts/server/modules/network.nix` before exposing the server to other networks.
 The host advertises `192.168.0.0/24` as a Tailscale subnet route. Approve that
-route for `server` in Headscale before expecting tailnet clients to reach LAN
-addresses; advertising it in NixOS does not itself approve it in the control
-server.
+route for `server` in Headscale if it has not already been approved; advertising
+it in NixOS does not itself approve it in the control server. At boot,
+`tailscaled` waits for k3s and `https://vpn.barnabash.com/health` to respond
+successfully before starting, allowing the Headscale workload and local DNS to
+become available first. If Headscale never becomes reachable, Tailscale remains
+waiting rather than starting in a disconnected state.
 
 #### Artifact Registry Image Pulls With Workload Identity Federation
 

@@ -60,6 +60,30 @@
     extraSetFlags = [ "--advertise-routes=192.168.0.0/24" ];
   };
 
+  systemd.services.headscale-ready = {
+    description = "Wait for the Headscale workload before starting Tailscale";
+    requires = [ "k3s.service" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "k3s.service" ];
+    before = [ "tailscaled.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "infinity";
+      ExecStart = pkgs.writeShellScript "wait-for-headscale" ''
+        until ${pkgs.curl}/bin/curl --fail --silent --output /dev/null --max-time 5 \
+          https://vpn.barnabash.com/health; do
+          sleep 2
+        done
+      '';
+    };
+  };
+
+  systemd.services.tailscaled = {
+    requires = [ "headscale-ready.service" ];
+    after = [ "headscale-ready.service" ];
+  };
+
   systemd.services.tailscale-udp-gro = {
     description = "Configure UDP GRO offloads for the Tailscale subnet router";
     wantedBy = [ "multi-user.target" "sys-subsystem-net-devices-enp6s0.device" ];
