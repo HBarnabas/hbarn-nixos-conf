@@ -19,6 +19,7 @@
     xdg-desktop-portal
     xdg-desktop-portal-wlr
     mangohud
+    ps4-pkg-tools
 
     # greetd launches sway from the system PATH.
     config.home-manager.users.hbarn.wayland.windowManager.sway.package

@@ -4,8 +4,6 @@
 , cmake
 , pkg-config
 
-, llvmPackages_19
-
 , qt6
 , wrapQtAppsHook
 
@@ -27,7 +25,7 @@
 
 stdenv.mkDerivation rec {
   pname = "ps4-pkg-tools";
-  version = "unstable-2026-01-24";
+  version = "unstable-2026-08-01";
 
   src = fetchFromGitHub {
     owner = "xXJSONDeruloXx";
@@ -36,12 +34,7 @@ stdenv.mkDerivation rec {
     # Prefer system libraries instead of bundled submodules.
     fetchSubmodules = false;
 
-    # Upstream doesn't appear to have a v0.1.8 tag, so build from the default branch.
-    # If you want reproducibility + nicer versioning, pin this to a commit SHA and set
-    # version to something like "unstable-YYYY-MM-DD".
-    rev = "HEAD";
-
-    # NOTE: If you change `rev`, you'll need to update this hash.
+    rev = "45baedaa29b8da42b3c6fe912800d2fa4119834b";
     hash = "sha256-Hfe5J9UIOFIq20kunoOnxVCTpYg6HKCEUmh3Ps9qX8Y=";
   };
 
@@ -124,7 +117,6 @@ EOF
     [
       cmake
       pkg-config
-      llvmPackages_19.clang
     ]
     ++ lib.optionals enableQt [
       wrapQtAppsHook
@@ -151,13 +143,10 @@ EOF
       libxkbcommon
     ];
 
-  cmakeFlags =
-    [
-      "-DUSE_SYSTEM_DEPS=ON"
-    ]
-    ++ lib.optionals (!enableQt) [
-      "-DENABLE_GUI=OFF"
-    ];
+  cmakeFlags = [
+    "-DUSE_SYSTEM_DEPS=ON"
+    (lib.cmakeBool "BUILD_PKG_QT_GUI" enableQt)
+  ];
 
   # CMake projects typically provide an install target; keep default phases.
 

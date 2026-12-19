@@ -22,8 +22,8 @@ sudo nixos-rebuild switch --flake .
 ### Desktop
 
 The desktop installs the SwayFX package selected by Home Manager on the system
-PATH so greetd launches the same build. `ps4-pkg-tools` is no longer installed
-by default; it remains available from the desktop overlay.
+PATH so greetd launches the same build. The desktop overlay provides
+`ps4-pkg-tool` (CLI) and `ps4-pkg-tool-gui` (Qt GUI), both installed by default.
 
 ### Server
 
@@ -53,6 +53,10 @@ k3s runs with its default single-node datastore. Use `sudo k3s kubectl get nodes
 to check it and `/etc/rancher/k3s/k3s.yaml` for the root-readable admin kubeconfig.
 The firewall also permits the configured Kubernetes and workload ports; review
 `hosts/server/modules/network.nix` before exposing the server to other networks.
+The host advertises `192.168.0.0/24` as a Tailscale subnet route. Approve that
+route for `server` in Headscale before expecting tailnet clients to reach LAN
+addresses; advertising it in NixOS does not itself approve it in the control
+server.
 
 #### Artifact Registry Image Pulls With Workload Identity Federation
 

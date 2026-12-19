@@ -104,12 +104,14 @@
       ];
     })
     shadps4
+    shadps4-qtlauncher
     protonup-ng
     (prismlauncher.override {
       jdks = [
         jdk8 jdk25
       ];
     })
+    ladybird
 
     # browser
     stable.microsoft-edge
