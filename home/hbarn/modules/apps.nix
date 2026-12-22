@@ -47,7 +47,7 @@
 		jellyfin-desktop
 
 		# chat
-		stable.discord
+		discord
 		# fluxer-canary
 		# webcord # borked on 2026.01.08.
 
