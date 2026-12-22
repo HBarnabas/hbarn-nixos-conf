@@ -59,6 +59,25 @@ in
     '';
 
     manifests = {
+      nvidia-device-plugin-config.content = {
+        apiVersion = "v1";
+        kind = "ConfigMap";
+        metadata = {
+          name = "nvidia-device-plugin-config";
+          namespace = "kube-system";
+        };
+        data."config.yaml" = ''
+          version: v1
+          sharing:
+            timeSlicing:
+              renameByDefault: false
+              failRequestsGreaterThanOne: true
+              resources:
+                - name: nvidia.com/gpu
+                  replicas: 4
+        '';
+      };
+
       nvidia-runtime-class.content = {
         apiVersion = "node.k8s.io/v1";
         kind = "RuntimeClass";
@@ -109,6 +128,10 @@ in
                       name = "NVIDIA_DRIVER_CAPABILITIES";
                       value = "utility";
                     }
+                    {
+                      name = "CONFIG_FILE";
+                      value = "/etc/nvidia-device-plugin/config.yaml";
+                    }
                   ];
                   securityContext = {
                     allowPrivilegeEscalation = false;
@@ -119,6 +142,11 @@ in
                       name = "device-plugin";
                       mountPath = "/var/lib/kubelet/device-plugins";
                     }
+                    {
+                      name = "config";
+                      mountPath = "/etc/nvidia-device-plugin";
+                      readOnly = true;
+                    }
                   ];
                 }
               ];
@@ -126,6 +154,10 @@ in
                 {
                   name = "device-plugin";
                   hostPath.path = "/var/lib/kubelet/device-plugins";
+                }
+                {
+                  name = "config";
+                  configMap.name = "nvidia-device-plugin-config";
                 }
               ];
             };

@@ -63,10 +63,12 @@ waiting rather than starting in a disconnected state.
 
 The server installs the proprietary NVIDIA driver and NVIDIA Container Toolkit
 for an RTX 2080 Super. K3s containerd uses CDI and deploys NVIDIA's device plugin,
-so GPU workloads can request `nvidia.com/gpu: 1` in their container resource
-limits. The plugin and driver require the GPU to be physically installed before
-rebuilding; after deployment, confirm that `nvidia-smi` works on the host and
-`sudo k3s kubectl describe node` lists `nvidia.com/gpu`.
+which time-slices the GPU into four shared slots. GPU workloads can request
+`nvidia.com/gpu: 1` in their container resource limits. Time-slicing does not
+isolate GPU memory or guarantee a share of GPU time. The plugin and driver
+require the GPU to be physically installed before rebuilding; after deployment,
+confirm that `nvidia-smi` works on the host and `sudo k3s kubectl describe node`
+lists `nvidia.com/gpu`.
 
 #### Artifact Registry Image Pulls With Workload Identity Federation
 
