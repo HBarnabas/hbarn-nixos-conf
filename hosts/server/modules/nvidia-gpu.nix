@@ -4,11 +4,6 @@ let
   toolkit = config.hardware.nvidia-container-toolkit.package;
   toolkitTools = lib.getOutput "tools" toolkit;
   nvidiaRuntime = "${toolkitTools}/bin/nvidia-container-runtime";
-  containerdCdiConfig = pkgs.writeText "nvidia-containerd-cdi.toml" ''
-    [plugins.'io.containerd.cri.v1.runtime']
-      enable_cdi = true
-      cdi_spec_dirs = ["/var/run/cdi"]
-  '';
 in
 {
   services.xserver.videoDrivers = [ "nvidia" ];
@@ -28,11 +23,6 @@ in
     requires = [ "nvidia-container-toolkit-cdi-generator.service" ];
     after = [ "nvidia-container-toolkit-cdi-generator.service" ];
   };
-
-  systemd.tmpfiles.rules = [
-    "d /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d 0755 root root -"
-    "L+ /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/99-nvidia-cdi.toml - - - - ${containerdCdiConfig}"
-  ];
 
   environment.etc."nvidia-container-runtime/config.toml".text = ''
     disable-require = true
@@ -124,7 +114,7 @@ in
                     }
                     {
                       name = "DEVICE_LIST_STRATEGY";
-                      value = "cdi-annotations";
+                      value = "envvar";
                     }
                     {
                       name = "NVIDIA_VISIBLE_DEVICES";
