@@ -13,6 +13,7 @@ in
     ./modules/network.nix
     ./modules/shell-aliases.nix
     ./modules/k3s-gcp-wif-credential-provider.nix
+    ./modules/nvidia-gpu.nix
   ];
 
   assertions = [
